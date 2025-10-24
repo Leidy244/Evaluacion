@@ -28,29 +28,24 @@ public class CitasController {
 	public String index(Model model) {
 		List<Cita> citas = citaService.listAll();
 		model.addAttribute("citas", citas);
+		model.addAttribute("mostrarFormulario", false);
 
-		// Por defecto no mostrar formulario
-		if (!model.containsAttribute("mostrarFormulario")) {
-			model.addAttribute("mostrarFormulario", false);
-		}
-
-		// Siempre asegurar que hay un objeto cita
 		if (!model.containsAttribute("cita")) {
 			model.addAttribute("cita", new Cita());
 		}
 
-		return "index";
+		return "citas";
 	}
 
 	// Mostrar formulario para nueva cita
-	@GetMapping("/nuevacita")
+	@GetMapping("/nuevo")
 	public String nuevaCita(Model model) {
 		List<Cita> citas = citaService.listAll();
 		model.addAttribute("citas", citas);
 		model.addAttribute("cita", new Cita());
 		model.addAttribute("mostrarFormulario", true);
 
-		return "index";
+		return "citas";
 	}
 
 	// Guardar cita
@@ -58,18 +53,16 @@ public class CitasController {
 	public String guardarCita(@ModelAttribute("cita") Cita cita, BindingResult result, Model model) {
 
 		if (result.hasErrors()) {
-			// Si hay errores de validación, volver a mostrar el formulario
 			List<Cita> citas = citaService.listAll();
 			model.addAttribute("citas", citas);
 			model.addAttribute("mostrarFormulario", true);
 			model.addAttribute("error", "Error en los datos del formulario");
-			return "index";
+			return "citas";
 		}
 
 		try {
 			citaService.save(cita);
 		} catch (Exception e) {
-			// Manejar error al guardar
 			List<Cita> citas = citaService.listAll();
 			model.addAttribute("citas", citas);
 			model.addAttribute("mostrarFormulario", true);
@@ -77,7 +70,7 @@ public class CitasController {
 			return "citas";
 		}
 
-		return "redirect:/index";
+		return "redirect:/citas";
 	}
 
 	// Editar cita
@@ -96,13 +89,13 @@ public class CitasController {
 			model.addAttribute("error", "Cita no encontrada");
 		}
 
-		return "index";
+		return "citas";
 	}
 
 	// Eliminar cita
 	@GetMapping("/eliminar/{id}")
 	public String eliminarCita(@PathVariable Integer id) {
 		citaService.delete(id);
-		return "redirect:/index";
+		return "redirect:/citas";
 	}
 }

@@ -25,7 +25,7 @@ public class Usuario {
 	private String password;
 	private String telefono;
 
-	// Agregar estas anotaciones para el formato de fecha
+
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@Temporal(TemporalType.DATE)
 	private Date fecha;

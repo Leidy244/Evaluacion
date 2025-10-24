@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Gestión de Profesionales</title>
+	<link rel="stylesheet" th:href="@{/UsuarioEstilos.css}" />
+</head>
+
+<body>
+
+	<header>
+		<h1>Gestión de Profesionales 👨‍⚕️👩‍⚕️</h1>
+		<nav style="margin-bottom: 20px;">
+			<a th:href="@{/usuarios}" class="btn nav-btn">👥 Usuarios</a>
+			<a th:href="@{/profesionales}" class="btn nav-btn">👨‍⚕️ Profesionales</a>
+			<a th:href="@{/citas}" class="btn nav-btn">📅 Citas</a>
+		</nav>
+	</header>
+
+	<!-- MENSAJE DE ERROR -->
+	<div th:if="${error}" class="error-message"
+		style="color: red; background-color: #ffe6e6; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+		<span th:text="${error}"></span>
+	</div>
+
+	<!-- BOTÓN NUEVO PROFESIONAL -->
+	<section class="nuevo-usuario-section">
+		<a th:href="@{/profesionales/nuevo}" class="btn nuevo-usuario">➕ Nuevo Profesional</a>
+	</section>
+
+	<!-- FORMULARIO PROFESIONALES -->
+	<section class="form-section" th:if="${mostrarFormulario}">
+		<h2
+			th:text="${profesional != null and profesional.id != null} ? 'Editar Profesional ✏️' : 'Nuevo Profesional ➕'">
+		</h2>
+
+		<form th:action="@{/profesionales/guardar}" th:object="${profesional}" method="post">
+			<input type="hidden" th:field="*{id}" />
+
+			<div class="form-group">
+				<label>Especialidad:</label>
+				<input type="text" th:field="*{especialidad}" placeholder="Ingresa la especialidad" required />
+			</div>
+
+			<div class="form-group">
+				<label>Disponibilidad:</label>
+				<input type="date" th:field="*{disponibilidad}" required />
+			</div>
+
+			<div class="form-buttons">
+				<button type="submit" class="btn guardar">Guardar Profesional</button>
+				<a th:href="@{/profesionales}" class="btn cancelar">Cancelar</a>
+			</div>
+		</form>
+	</section>
+
+	<!-- TABLA PROFESIONALES -->
+	<section class="tabla-section">
+		<h2>Lista de Profesionales</h2>
+		<table>
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Especialidad</th>
+					<th>Disponibilidad</th>
+					<th>Acciones</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="p : ${profesionales}">
+					<td th:text="${p.id}"></td>
+					<td th:text="${p.especialidad}"></td>
+					<td th:text="${p.disponibilidad != null ? #dates.format(p.disponibilidad, 'dd/MM/yyyy') : ''}"></td>
+					<td class="acciones">
+						<a th:href="@{'/profesionales/editar/' + ${p.id}}" class="btn editar">Editar</a>
+						<a th:href="@{'/profesionales/eliminar/' + ${p.id}}" class="btn eliminar"
+							onclick="return confirm('¿Seguro que deseas eliminar este profesional?');">Eliminar</a>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+
+</body>
+
+</html>

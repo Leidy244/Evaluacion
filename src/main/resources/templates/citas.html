@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Gestión de Citas</title>
+	<link rel="stylesheet" th:href="@{/UsuarioEstilos.css}" />
+</head>
+
+<body>
+
+	<header>
+		<h1>Gestión de Citas 📅</h1>
+		<nav style="margin-bottom: 20px;">
+			<a th:href="@{/usuarios}" class="btn nav-btn">👥 Usuarios</a>
+			<a th:href="@{/profesionales}" class="btn nav-btn">👨‍⚕️ Profesionales</a>
+			<a th:href="@{/servicios}" class="btn nav-btn">Servicios</a>
+		</nav>
+
+	</header>
+
+	<!-- MENSAJE DE ERROR -->
+	<div th:if="${error}" class="error-message"
+		style="color: red; background-color: #ffe6e6; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+		<span th:text="${error}"></span>
+	</div>
+
+	<!-- BOTÓN NUEVA CITA -->
+	<section class="nuevo-usuario-section">
+		<a th:href="@{/citas/nuevo}" class="btn nuevo-usuario">➕ Nueva Cita</a>
+	</section>
+
+	<!-- FORMULARIO CITAS -->
+	<section class="form-section" th:if="${mostrarFormulario}">
+		<h2 th:text="${cita != null and cita.id != null} ? 'Editar Cita ✏️' : 'Nueva Cita ➕'"></h2>
+
+		<form th:action="@{/citas/guardar}" th:object="${cita}" method="post">
+			<input type="hidden" th:field="*{id}" />
+
+			<div class="form-group">
+				<label>Fecha:</label>
+				<input type="date" th:field="*{fecha}" required />
+			</div>
+
+			<div class="form-group">
+				<label>Estado:</label>
+				<input type="text" th:field="*{estado}" placeholder="Ingresa el estado" required />
+			</div>
+
+			<div class="form-buttons">
+				<button type="submit" class="btn guardar">Guardar Cita</button>
+				<a th:href="@{/citas}" class="btn cancelar">Cancelar</a>
+			</div>
+		</form>
+	</section>
+
+	<!-- TABLA CITAS -->
+	<section class="tabla-section">
+		<h2>Lista de Citas</h2>
+		<table>
+			<thead>
+				<tr>
+					<th>ID</th>
+					<th>Fecha</th>
+					<th>Estado</th>
+					<th>Acciones</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="c : ${citas}">
+					<td th:text="${c.id}"></td>
+					<td th:text="${c.fecha != null ? #dates.format(c.fecha, 'dd/MM/yyyy') : ''}"></td>
+					<td th:text="${c.estado}"></td>
+					<td class="acciones">
+						<a th:href="@{'/citas/editar/' + ${c.id}}" class="btn editar">Editar</a>
+						<a th:href="@{'/citas/eliminar/' + ${c.id}}" class="btn eliminar"
+							onclick="return confirm('¿Seguro que deseas eliminar esta cita?');">Eliminar</a>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+
+</body>
+
+</html>

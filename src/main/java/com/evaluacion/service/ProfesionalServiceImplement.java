@@ -27,7 +27,10 @@ public class ProfesionalServiceImplement implements ProfesionalService {
 
 	@Override
 	public Profesional save(Profesional profesional) {
-		return profesionalRepository.save(null);
+		if (profesional == null) {
+			throw new IllegalArgumentException("El profesional no puede ser nulo");
+		}
+		return profesionalRepository.save(profesional);
 	}
 
 	@Override
