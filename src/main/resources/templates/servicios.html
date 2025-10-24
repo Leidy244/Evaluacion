@@ -4,76 +4,130 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Gestión de Citas</title>
+	<title>Gestión de Servicios</title>
 	<link rel="stylesheet" th:href="@{/UsuarioEstilos.css}" />
 </head>
 
 <body>
 
 	<header>
-		<h1>Gestión de Citas 📅</h1>
-		<nav style="margin-bottom: 20px;">
-			<a th:href="@{/usuarios}" class="btn nav-btn">👥 Usuarios</a>
-			<a th:href="@{/citas}" class="btn nav-btn">📅 Citas</a>
+		<h1>Gestión de Servicios 🛠️</h1>
+		<nav>
+			<a th:href="@{/usuarios}" class="nav-btn">👥 Usuarios</a>
+			<a th:href="@{/profesionales}" class="nav-btn">👨‍⚕️ Profesionales</a>
+			<a th:href="@{/servicios}" class="nav-btn">🛠️ Servicios</a>
+			<a th:href="@{/citas}" class="nav-btn">📅 Citas</a>
 		</nav>
 	</header>
 
 	<!-- MENSAJE DE ERROR -->
-	<div th:if="${error}" class="error-message"
-		style="color: red; background-color: #ffe6e6; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+	<div th:if="${error}" class="error-message">
 		<span th:text="${error}"></span>
 	</div>
 
-	<!-- BOTÓN NUEVA CITA -->
+	<!-- BOTÓN NUEVO SERVICIO -->
 	<section class="nuevo-usuario-section">
-		<a th:href="@{/citas/nuevo}" class="btn nuevo-usuario">➕ Nueva Cita</a>
+		<a th:href="@{/servicios/nuevo}" class="btn nuevo-usuario">➕ Nuevo Servicio</a>
 	</section>
 
-	<!-- FORMULARIO CITAS -->
+	<!-- FORMULARIO SERVICIOS -->
 	<section class="form-section" th:if="${mostrarFormulario}">
-		<h2 th:text="${cita != null and cita.id != null} ? 'Editar Cita ✏️' : 'Nueva Cita ➕'"></h2>
 
-		<form th:action="@{/citas/guardar}" th:object="${cita}" method="post">
-			<input type="hidden" th:field="*{id}" />
+		<!-- TÍTULO DINÁMICO -->
+		<h2 th:if="${esEdicion}">Editar Servicio ✏️</h2>
+		<h2 th:unless="${esEdicion}">Nuevo Servicio ➕</h2>
+
+		<!-- Form para NUEVO servicio -->
+		<form th:if="${not esEdicion}" th:action="@{/servicios/guardar}" method="post" class="form">
 
 			<div class="form-group">
-				<label>Fecha:</label>
-				<input type="date" th:field="*{fecha}" required />
+				<label>Nombre del Servicio:</label>
+				<input type="text" name="nombre" placeholder="Ingresa el nombre del servicio" required
+					th:value="${servicio.nombre}" />
 			</div>
 
 			<div class="form-group">
-				<label>Estado:</label>
-				<input type="text" th:field="*{estado}" placeholder="Ingresa el estado" required />
+				<label>Descripción:</label>
+				<textarea name="descripcion" placeholder="Describe el servicio" class="form-control" rows="3"
+					style="resize: vertical;" th:text="${servicio.descripcion}"></textarea>
+			</div>
+
+			<div class="form-group">
+				<label>Duración:</label>
+				<input type="text" name="duracion" placeholder="Ej: 1 hora, 30 minutos"
+					th:value="${servicio.duracion}" />
+			</div>
+
+			<div class="form-group">
+				<label>Precio:</label>
+				<input type="number" name="precio" placeholder="0.00" step="0.01" min="0" required
+					th:value="${servicio.precio}" />
 			</div>
 
 			<div class="form-buttons">
-				<button type="submit" class="btn guardar">Guardar Cita</button>
-				<a th:href="@{/citas}" class="btn cancelar">Cancelar</a>
+				<button type="submit" class="btn guardar">Crear Servicio</button>
+				<a th:href="@{/servicios}" class="btn cancelar">Cancelar</a>
+			</div>
+		</form>
+
+		<!-- Form para EDITAR servicio -->
+		<form th:if="${esEdicion}" th:action="@{/servicios/actualizar}" th:object="${servicio}" method="post"
+			class="form">
+			<input type="hidden" th:field="*{id}" />
+
+			<div class="form-group">
+				<label>Nombre del Servicio:</label>
+				<input type="text" th:field="*{nombre}" placeholder="Ingresa el nombre del servicio" required />
+			</div>
+
+			<div class="form-group">
+				<label>Descripción:</label>
+				<textarea th:field="*{descripcion}" placeholder="Describe el servicio" class="form-control" rows="3"
+					style="resize: vertical;"></textarea>
+			</div>
+
+			<div class="form-group">
+				<label>Duración:</label>
+				<input type="text" th:field="*{duracion}" placeholder="Ej: 1 hora, 30 minutos" />
+			</div>
+
+			<div class="form-group">
+				<label>Precio:</label>
+				<input type="number" th:field="*{precio}" placeholder="0.00" step="0.01" min="0" required />
+			</div>
+
+			<div class="form-buttons">
+				<button type="submit" class="btn guardar">Actualizar Servicio</button>
+				<a th:href="@{/servicios}" class="btn cancelar">Cancelar</a>
 			</div>
 		</form>
 	</section>
 
-	<!-- TABLA CITAS -->
+	<!-- TABLA SERVICIOS -->
 	<section class="tabla-section">
-		<h2>Lista de Citas</h2>
+		<h2>Lista de Servicios</h2>
 		<table>
 			<thead>
 				<tr>
 					<th>ID</th>
-					<th>Fecha</th>
-					<th>Estado</th>
+					<th>Nombre</th>
+					<th>Descripción</th>
+					<th>Duración</th>
+					<th>Precio</th>
 					<th>Acciones</th>
 				</tr>
 			</thead>
 			<tbody>
-				<tr th:each="c : ${citas}">
-					<td th:text="${c.id}"></td>
-					<td th:text="${c.fecha != null ? #dates.format(c.fecha, 'dd/MM/yyyy') : ''}"></td>
-					<td th:text="${c.estado}"></td>
+				<tr th:each="s : ${servicios}">
+					<td th:text="${s.id}"></td>
+					<td th:text="${s.nombre}"></td>
+					<td th:text="${s.descripcion}"></td>
+					<td th:text="${s.duracion}"></td>
+					<td th:text="'$' + ${#numbers.formatDecimal(s.precio, 1, 2)}"></td>
 					<td class="acciones">
-						<a th:href="@{'/citas/editar/' + ${c.id}}" class="btn editar">Editar</a>
-						<a th:href="@{'/citas/eliminar/' + ${c.id}}" class="btn eliminar"
-							onclick="return confirm('¿Seguro que deseas eliminar esta cita?');">Eliminar</a>
+						<a th:href="@{'/servicios/editar/' + ${s.id}}" class="btn editar">Editar</a>
+						<a th:href="@{'/servicios/eliminar/' + ${s.id}}" class="btn eliminar"
+							onclick="return confirm('¿Seguro que deseas eliminar este servicio?');">Eliminar</a>
 					</td>
 				</tr>
 			</tbody>

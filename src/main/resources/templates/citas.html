@@ -12,17 +12,16 @@
 
 	<header>
 		<h1>Gestión de Citas 📅</h1>
-		<nav style="margin-bottom: 20px;">
-			<a th:href="@{/usuarios}" class="btn nav-btn">👥 Usuarios</a>
-			<a th:href="@{/profesionales}" class="btn nav-btn">👨‍⚕️ Profesionales</a>
-			<a th:href="@{/servicios}" class="btn nav-btn">Servicios</a>
+		<nav>
+			<a th:href="@{/usuarios}" class="nav-btn">👥 Usuarios</a>
+			<a th:href="@{/profesionales}" class="nav-btn">👨‍⚕️ Profesionales</a>
+			<a th:href="@{/servicios}" class="nav-btn">🛠️ Servicios</a>
+			<a th:href="@{/citas}" class="nav-btn">📅 Citas</a>
 		</nav>
-
 	</header>
 
 	<!-- MENSAJE DE ERROR -->
-	<div th:if="${error}" class="error-message"
-		style="color: red; background-color: #ffe6e6; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+	<div th:if="${error}" class="error-message">
 		<span th:text="${error}"></span>
 	</div>
 
@@ -35,17 +34,57 @@
 	<section class="form-section" th:if="${mostrarFormulario}">
 		<h2 th:text="${cita != null and cita.id != null} ? 'Editar Cita ✏️' : 'Nueva Cita ➕'"></h2>
 
-		<form th:action="@{/citas/guardar}" th:object="${cita}" method="post">
+		<form th:action="@{/citas/guardar}" th:object="${cita}" method="post" class="form">
 			<input type="hidden" th:field="*{id}" />
 
 			<div class="form-group">
-				<label>Fecha:</label>
+				<label>Fecha de la Cita:</label>
 				<input type="date" th:field="*{fecha}" required />
 			</div>
 
 			<div class="form-group">
 				<label>Estado:</label>
-				<input type="text" th:field="*{estado}" placeholder="Ingresa el estado" required />
+				<select th:field="*{estado}" class="form-control" required>
+					<option value="">-- Seleccione el estado --</option>
+					<option value="Programada">🟡 Programada</option>
+					<option value="Confirmada">🟢 Confirmada</option>
+					<option value="En progreso">🔵 En progreso</option>
+					<option value="Completada">✅ Completada</option>
+					<option value="Cancelada">❌ Cancelada</option>
+				</select>
+			</div>
+
+			<!-- SELECTOR DE USUARIO -->
+			<div class="form-group">
+				<label>Seleccionar Usuario:</label>
+				<select name="usuarioId" class="form-control" required>
+					<option value="">-- Seleccione un usuario --</option>
+					<option th:each="usuario : ${usuarios}" th:value="${usuario.id}"
+						th:text="${usuario.nombre + ' - ' + usuario.email}">
+					</option>
+				</select>
+			</div>
+
+			<!-- SELECTOR DE PROFESIONAL - CORREGIDO -->
+			<div class="form-group">
+				<label>Seleccionar Profesional:</label>
+				<select name="profesionalId" class="form-control" required>
+					<option value="">-- Seleccione un profesional --</option>
+					<option th:each="profesional : ${profesionales}" th:value="${profesional.id}" th:text="${profesional.especialidad} + 
+                                    ${profesional.usuario != null ? ' - ' + profesional.usuario.nombre : ''}">
+					</option>
+				</select>
+			</div>
+
+			<!-- SELECTOR DE SERVICIO -->
+			<div class="form-group">
+				<label>Seleccionar Servicio:</label>
+				<select name="servicioId" class="form-control" required>
+					<option value="">-- Seleccione un servicio --</option>
+					<option th:each="servicio : ${servicios}" th:value="${servicio.id}"
+						th:text="${servicio.nombre + ' - $' + #numbers.formatDecimal(servicio.precio, 1, 2)}">
+					</option>
+				</select>
 			</div>
 
 			<div class="form-buttons">
@@ -55,7 +94,7 @@
 		</form>
 	</section>
 
-	<!-- TABLA CITAS -->
+	<!-- TABLA CITAS - CORREGIDA -->
 	<section class="tabla-section">
 		<h2>Lista de Citas</h2>
 		<table>
@@ -64,6 +103,9 @@
 					<th>ID</th>
 					<th>Fecha</th>
 					<th>Estado</th>
+					<th>Usuario</th>
+					<th>Profesional</th>
+					<th>Servicio</th>
 					<th>Acciones</th>
 				</tr>
 			</thead>
@@ -71,7 +113,19 @@
 				<tr th:each="c : ${citas}">
 					<td th:text="${c.id}"></td>
 					<td th:text="${c.fecha != null ? #dates.format(c.fecha, 'dd/MM/yyyy') : ''}"></td>
-					<td th:text="${c.estado}"></td>
+					<td>
+						<span th:switch="${c.estado}">
+							<span th:case="'Programada'" style="color: #f39c12;">🟡 Programada</span>
+							<span th:case="'Confirmada'" style="color: #27ae60;">🟢 Confirmada</span>
+							<span th:case="'En progreso'" style="color: #3498db;">🔵 En progreso</span>
+							<span th:case="'Completada'" style="color: #2ecc71;">✅ Completada</span>
+							<span th:case="'Cancelada'" style="color: #e74c3c;">❌ Cancelada</span>
+							<span th:case="*" th:text="${c.estado}"></span>
+						</span>
+					</td>
+					<td th:text="${c.usuario != null ? c.usuario.nombre : 'N/A'}"></td>
+					<td th:text="${c.profesional != null ? c.profesional.especialidad : 'N/A'}"></td>
+					<td th:text="${c.servicio != null ? c.servicio.nombre : 'N/A'}"></td>
 					<td class="acciones">
 						<a th:href="@{'/citas/editar/' + ${c.id}}" class="btn editar">Editar</a>
 						<a th:href="@{'/citas/eliminar/' + ${c.id}}" class="btn eliminar"

@@ -24,4 +24,6 @@ public interface CitaService {
 	List<Cita> findByServicioId(Integer servicioId);
 
 	List<Cita> findByFecha(Date fecha);
+
+	List<Cita> findAllById(List<Integer> citasIds);
 }

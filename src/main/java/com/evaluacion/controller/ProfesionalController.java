@@ -10,7 +10,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import com.evaluacion.model.Profesional;
+import com.evaluacion.model.Usuario;
 import com.evaluacion.service.ProfesionalService;
+import com.evaluacion.service.UsuarioService;
 
 import ch.qos.logback.classic.Logger;
 
@@ -22,6 +24,9 @@ public class ProfesionalController {
 
 	@Autowired
 	private ProfesionalService profesionalService;
+
+	@Autowired
+	private UsuarioService usuarioService;
 
 	@GetMapping
 	public String index(Model model) {
@@ -39,7 +44,10 @@ public class ProfesionalController {
 	@GetMapping("/nuevo")
 	public String nuevoProfesional(Model model) {
 		List<Profesional> profesionales = profesionalService.listAll();
+		List<Usuario> usuarios = usuarioService.listAll(); // Obtener todos los usuarios
+
 		model.addAttribute("profesionales", profesionales);
+		model.addAttribute("usuarios", usuarios); // Pasar usuarios al template
 		model.addAttribute("profesional", new Profesional());
 		model.addAttribute("mostrarFormulario", true);
 
@@ -47,20 +55,13 @@ public class ProfesionalController {
 	}
 
 	@PostMapping("/guardar")
-	public String guardarProfesional(@ModelAttribute Profesional profesional, Model model) {
+	public String guardarProfesional(@ModelAttribute Profesional profesional,
+			@RequestParam("usuarioId") Integer usuarioId, Model model) {
 
 		System.out.println("=== DEBUG: Datos recibidos ===");
-		System.out.println("Profesional object: " + profesional);
 		System.out.println("Especialidad: " + profesional.getEspecialidad());
 		System.out.println("Disponibilidad: " + profesional.getDisponibilidad());
-		System.out.println("ID: " + profesional.getId());
-
-		// Validar que el objeto no sea null
-		if (profesional == null) {
-			System.out.println("❌ ERROR: El objeto profesional es NULL");
-			model.addAttribute("error", "El objeto profesional es nulo");
-			return cargarFormularioConError(model);
-		}
+		System.out.println("Usuario ID seleccionado: " + usuarioId);
 
 		try {
 			// Validación manual de campos
@@ -74,14 +75,26 @@ public class ProfesionalController {
 				return cargarFormularioConError(model);
 			}
 
-			// DEBUG: Verificar el estado del objeto antes de guardar
-			System.out.println("=== ANTES DE GUARDAR ===");
+			if (usuarioId == null) {
+				model.addAttribute("error", "Debe seleccionar un usuario");
+				return cargarFormularioConError(model);
+			}
+
+			// Buscar el usuario por ID
+			Optional<Usuario> usuarioOpt = usuarioService.getById(usuarioId);
+			if (usuarioOpt.isEmpty()) {
+				model.addAttribute("error", "Usuario no encontrado");
+				return cargarFormularioConError(model);
+			}
+
+			// Asignar el usuario al profesional
+			profesional.setUsuario(usuarioOpt.get());
+
+			System.out.println("=== OBJETO A GUARDAR ===");
 			System.out.println("Especialidad: " + profesional.getEspecialidad());
 			System.out.println("Disponibilidad: " + profesional.getDisponibilidad());
-			System.out.println("Usuario: " + profesional.getUsuario());
-			System.out.println("Citas: " + profesional.getCitas());
+			System.out.println("Usuario asignado: " + profesional.getUsuario().getNombre());
 
-			// Guardar directamente sin modificar relaciones
 			Profesional profesionalGuardado = profesionalService.save(profesional);
 			System.out.println("✅ Profesional guardado con ID: " + profesionalGuardado.getId());
 
@@ -99,8 +112,10 @@ public class ProfesionalController {
 	public String editarProfesional(@PathVariable Integer id, Model model) {
 		Optional<Profesional> profesionalOpt = profesionalService.getById(id);
 		List<Profesional> profesionales = profesionalService.listAll();
+		List<Usuario> usuarios = usuarioService.listAll(); // Obtener usuarios para editar
 
 		model.addAttribute("profesionales", profesionales);
+		model.addAttribute("usuarios", usuarios);
 		model.addAttribute("mostrarFormulario", true);
 
 		if (profesionalOpt.isPresent()) {
@@ -121,7 +136,9 @@ public class ProfesionalController {
 
 	private String cargarFormularioConError(Model model) {
 		List<Profesional> profesionales = profesionalService.listAll();
+		List<Usuario> usuarios = usuarioService.listAll();
 		model.addAttribute("profesionales", profesionales);
+		model.addAttribute("usuarios", usuarios);
 		model.addAttribute("mostrarFormulario", true);
 		return "profesionales";
 	}

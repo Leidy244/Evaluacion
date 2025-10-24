@@ -60,4 +60,10 @@ public class CitaServiceImplement implements CitaService {
 		return null;
 	}
 
+	@Override
+	public List<Cita> findAllById(List<Integer> citasIds) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
 }

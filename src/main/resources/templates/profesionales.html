@@ -14,8 +14,8 @@
 		<h1>Gestión de Profesionales 👨‍⚕️👩‍⚕️</h1>
 		<nav style="margin-bottom: 20px;">
 			<a th:href="@{/usuarios}" class="btn nav-btn">👥 Usuarios</a>
-			<a th:href="@{/profesionales}" class="btn nav-btn">👨‍⚕️ Profesionales</a>
 			<a th:href="@{/citas}" class="btn nav-btn">📅 Citas</a>
+			<a th:href="@{/servicios}" class="nav-btn">🛠️ Servicios</a>
 		</nav>
 	</header>
 
@@ -47,6 +47,17 @@
 			<div class="form-group">
 				<label>Disponibilidad:</label>
 				<input type="date" th:field="*{disponibilidad}" required />
+			</div>
+
+			<!-- DROPDOWN PARA SELECCIONAR USUARIO -->
+			<div class="form-group">
+				<label>Seleccionar Usuario:</label>
+				<select name="usuarioId" class="form-control" required>
+					<option value="">-- Seleccione un usuario --</option>
+					<option th:each="usuario : ${usuarios}" th:value="${usuario.id}"
+						th:text="${usuario.nombre + ' - ' + usuario.email}">
+					</option>
+				</select>
 			</div>
 
 			<div class="form-buttons">
