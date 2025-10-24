@@ -1,0 +1,155 @@
+body {
+	font-family: "Poppins", sans-serif;
+	background-color: #f9f9ff;
+	color: #333;
+	margin: 0;
+	padding: 0;
+}
+
+header {
+	background: linear-gradient(90deg, #a58eff, #8dc6ff);
+	color: white;
+	text-align: center;
+	padding: 1.2rem 0;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+h1,
+h2 {
+	margin: 0.5rem 0;
+}
+
+.form-section,
+.tabla-section {
+	width: 85%;
+	margin: 2rem auto;
+	background: white;
+	border-radius: 12px;
+	padding: 1.5rem;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.form {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 1rem;
+}
+
+.form-group {
+	display: flex;
+	flex-direction: column;
+}
+
+label {
+	font-weight: 600;
+	color: #555;
+	margin-bottom: 0.3rem;
+}
+
+input {
+	padding: 0.6rem;
+	border: 1px solid #ccc;
+	border-radius: 8px;
+	font-size: 0.95rem;
+}
+
+.btn-guardar {
+	grid-column: 1 / -1;
+	background-color: #8b6cff;
+	color: white;
+	border: none;
+	border-radius: 10px;
+	padding: 0.8rem;
+	font-size: 1rem;
+	cursor: pointer;
+	transition: 0.3s;
+}
+
+.btn-guardar:hover {
+	background-color: #6a4ff0;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 1rem;
+}
+
+th {
+	background-color: #8b6cff;
+	color: white;
+	padding: 0.8rem;
+	text-align: left;
+}
+
+td {
+	padding: 0.8rem;
+	border-bottom: 1px solid #ddd;
+}
+
+tr:hover {
+	background-color: #f4f4ff;
+}
+
+.acciones {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.btn {
+	text-decoration: none;
+	padding: 0.4rem 0.7rem;
+	border-radius: 8px;
+	font-weight: 500;
+	transition: 0.3s;
+}
+
+.btn.editar {
+	background-color: #6cb8ff;
+	color: white;
+}
+
+.btn.eliminar {
+	background-color: #ff6b6b;
+	color: white;
+}
+
+.btn.editar:hover {
+	background-color: #4ea8ff;
+}
+
+.btn.eliminar:hover {
+	background-color: #ff4b4b;
+}
+
+/* Estilos para el botón Nuevo Usuario */
+.nuevo-usuario-section {
+	margin: 20px 0;
+	text-align: center;
+}
+
+.btn.nuevo-usuario {
+	background-color: #28a745;
+	color: white;
+	padding: 12px 24px;
+	text-decoration: none;
+	border-radius: 5px;
+	font-weight: bold;
+	border: none;
+	cursor: pointer;
+	display: inline-block;
+	transition: background-color 0.3s;
+}
+
+.btn.nuevo-usuario:hover {
+	background-color: #218838;
+}
+
+/* Asegurar que el formulario tenga buen espaciado */
+.form-section {
+	margin: 20px 0;
+	padding: 20px;
+	border: 1px solid #ddd;
+	border-radius: 5px;
+	background-color: #f9f9f9;
+}
